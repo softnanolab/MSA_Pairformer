@@ -1,0 +1,11 @@
+# Downloaded data and structures
+data/
+
+# Results (optional - may want to track these)
+# results/
+
+# Temporary files
+*.tmp
+*.log
+__pycache__/
+*.pyc
