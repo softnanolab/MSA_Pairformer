@@ -38,3 +38,14 @@ coverage.xml
 *.cover
 .hypothesis/
 .pytest_cache/
+
+# Project-specific
+JOBS/
+core
+.venv/
+hhsuite/
+model_weights/
+*.ipynb_checkpoints/
+scripts/benchmarking/data/
+scripts/benchmarking/logs/
+scripts/benchmarking/results/

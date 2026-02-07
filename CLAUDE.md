@@ -13,7 +13,7 @@ This project uses `uv` for dependency management. The virtual environment is in 
 
 To activate the virtual environment:
 ```bash
-venvon
+source .venv/bin/activate
 ```
 
 To install dependencies:
@@ -25,28 +25,9 @@ pip install -e .
 The project uses `hhfilter` from hhsuite for MSA subsampling. Default hhfilter qid is 30% (see commit a323b4f).
 
 ```bash
-curl -fsSL https://github.com/soedinglab/hh-suite/releases/download/v3.3.0/hhsuite-3.3.0-SSE2-Linux.tar.gz | tar xz -C hhsuite
-export PATH="$PATH:/path/to/hhsuite/bin:/path/to/hhsuite/scripts"
+bash scripts/benchmarking/install_hhsuite.sh
+source ~/.bashrc
 ```
-
-## Bash Guidelines
-
-### IMPORTANT: Avoid commands that cause output buffering issues
-- DO NOT pipe output through `head`, `tail`, `less`, or `more` when monitoring or checking command output
-- DO NOT use `| head -n X` or `| tail -n X` to truncate output - these cause buffering problems
-- Instead, let commands complete fully, or use `--max-lines` flags if the command supports them
-- For log monitoring, prefer reading files directly rather than piping through filters
-
-### When checking command output:
-- Run commands directly without pipes when possible
-- If you need to limit output, use command-specific flags (e.g., `git log -n 10` instead of `git log | head -10`)
-- Avoid chained pipes that can cause output to buffer indefinitely
-
-### Imperial CX3 HPC Cluster
-If the working directory starts with `/rds/general/user/...`, the code is running on Imperial's CX3 HPC cluster login node. On this cluster:
-- DO NOT run computationally intensive commands or scripts directly on the login node
-- Before running any big command (model inference, training, heavy data processing), first run `pbssh` to connect to a resource node with GPU
-- Only lightweight operations (file browsing, git commands, small edits) should be done on the login node
 
 ## Architecture
 
@@ -137,6 +118,11 @@ Pass `return_msa_repr_layer_idx=[0, 10, 22]` or `return_pairwise_repr_layer_idx=
   - `utils.py`: General utilities
   - `plotting.py`: Visualization functions
   - `proteingym_utils.py`: ProteinGym benchmark utilities
+- `scripts/benchmarking/`: Ovchinnikov benchmark reproduction
+  - `prepare_ovchinnikov_dataset.py`: Dataset download and MSA generation
+  - `evaluate_interface_contacts.py`: P@K evaluation
+  - `install_hhsuite.sh`: hhsuite installation
+  - `README.md`: Full reproduction instructions
 - `notebooks/`: Example notebooks
 - `data/`: Example MSA files
 - `model_weights/`: Local model weight cache
