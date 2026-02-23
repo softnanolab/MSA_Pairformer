@@ -135,3 +135,9 @@ Pass `return_msa_repr_layer_idx=[0, 10, 22]` or `return_pairwise_repr_layer_idx=
 - Differential attention lambda_init auto-computed per layer: `0.8 - 0.6 * exp(-0.3 * layer_idx)`
 - Contact predictions use logistic regression heads on pairwise representations
 - Triangle updates are row-major and column-major symmetric operations
+
+## Documentation Guidelines
+
+- **NEVER create summary .md files** (e.g., IMPLEMENTATION_SUMMARY.md, CHANGES.md, etc.) in the base repository directory unless explicitly requested by the user
+- Only update existing documentation files (README.md in subdirectories, CLAUDE.md) when making changes
+- Keep documentation concise and focused on what's necessary for understanding the code

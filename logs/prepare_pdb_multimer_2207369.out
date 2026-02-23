@@ -1,0 +1,22 @@
+Base data directory: /projects/u6bz/public/harsh/MSA_PAIRFORMER
+Starting PDB multimer dataset preparation...
+Job ID: 2207369
+Start time: Sun Feb  8 23:39:55 UTC 2026
+============================================================
+Preparing PDB Multimer Validation Dataset
+============================================================
+Dataset directory: /projects/u6bz/public/harsh/MSA_PAIRFORMER/pdb_multimer_validation
+
+Downloading metadata from Zenodo...
+Saved metadata to: /projects/u6bz/public/harsh/MSA_PAIRFORMER/pdb_multimer_validation/raw/pdb_features.json
+
+Filtering PDB IDs...
+Filtered: 0 / 218548 complexes
+
+
+============================================================
+Total: 0 | Included: 0 | Excluded: 0
+Failed: 0
+Metadata saved to: /projects/u6bz/public/harsh/MSA_PAIRFORMER/pdb_multimer_validation/metadata.json
+End time: Sun Feb  8 23:40:00 UTC 2026
+Job completed

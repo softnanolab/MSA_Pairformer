@@ -1,0 +1,38 @@
+Base data directory: /home/u6bz/harsh.u6bz/benchmarking_data
+Dataset: pdb_multimer_clustered_test
+Max sequences: 512
+Job ID: 2278590
+Start time: Wed Feb 11 23:54:29 UTC 2026
+============================================================
+MSA Pairformer Interface Contact Prediction Evaluation
+============================================================
+Dataset: pdb_multimer_clustered_test
+Metadata: /home/u6bz/harsh.u6bz/benchmarking_data/pdb_multimer_clustered_test/metadata.json
+
+Loaded 3 complexes
+After filtering (≤1024 residues): 3 complexes
+Using device: NVIDIA GH200 120GB
+
+Loading MSA Pairformer model...
+Model loaded
+
+Per-protein results saved to: /home/u6bz/harsh.u6bz/primary/MSA_Pairformer/scripts/benchmarking/results/pdb_multimer_clustered_test_per_protein.csv
+Summary saved to: /home/u6bz/harsh.u6bz/primary/MSA_Pairformer/scripts/benchmarking/results/pdb_multimer_clustered_test_summary.json
+
+============================================================
+SUMMARY
+============================================================
+Dataset: pdb_multimer_clustered_test
+Proteins evaluated: 3
+
+Interface P@K (cross-chain contacts only):
+  Median: 0.0000
+  Mean:   0.0054
+  Std:    0.0093
+
+Combined P@K (all contacts):
+  Median: 0.6450
+  Mean:   0.5889
+  Std:    0.1372
+End time: Wed Feb 11 23:54:43 UTC 2026
+Job completed

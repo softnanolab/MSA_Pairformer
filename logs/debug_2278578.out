@@ -1,0 +1,28 @@
+Predictions shape: (445, 445)
+Chain break at: 218
+Total length: 445
+
+Interface predictions shape: (218, 227)
+Interface predictions min: 3.4332275390625e-05
+Interface predictions max: 0.2138671875
+Interface predictions mean: 0.000815763371065259
+Interface predictions std: 0.0019776124972850084
+Non-zero count: 49486
+
+Overall predictions min: 3.4332275390625e-05
+Overall predictions max: 0.4140625
+Overall predictions mean: 0.008907086215913296
+
+Predictions symmetric: True
+
+Top 10 interface predictions:
+  (216, 0): 0.213867
+  (217, 0): 0.191406
+  (215, 0): 0.150391
+  (217, 2): 0.094727
+  (216, 1): 0.066406
+  (217, 1): 0.065918
+  (15, 201): 0.050781
+  (216, 2): 0.050537
+  (213, 0): 0.050293
+  (217, 3): 0.048340

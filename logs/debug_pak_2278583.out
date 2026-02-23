@@ -1,0 +1,21 @@
+Ground truth interface contacts: 43.0
+
+Predictions shape: (445, 445)
+
+K (number of true interface contacts): 43
+Interface predictions shape: (49486,)
+Interface targets shape: (49486,)
+
+Top 43 prediction indices (first 10): [49032 49259 48805 49261 49033 49260  3606 49034 48351 49262]
+Top 43 prediction values (first 10): [0.21386719 0.19140625 0.15039062 0.09472656 0.06640625 0.06591797
+ 0.05078125 0.05053711 0.05029297 0.04833984]
+
+True positives in top 43: 0.0
+Precision@43: 0.0
+
+Number of true contacts: 43
+True contact indices (first 10): [25178 25179 25858 25859 25860 26084 26085 26086 26087 26313]
+Predictions at true contacts (first 10): [0.00021744 0.00015354 0.00011444 0.00015354 0.00027847 0.00017452
+ 0.00043488 0.00069427 0.00064468 0.00023079]
+
+True contacts in top 43 predictions: 0

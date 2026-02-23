@@ -1,0 +1,14 @@
+Base data directory: /projects/u6bz/public/harsh/MSA_PAIRFORMER
+Starting Ovchinnikov benchmark dataset preparation...
+Job ID: 2207368
+Start time: Sun Feb  8 23:39:52 UTC 2026
+============================================================
+Preparing Ovchinnikov Benchmark Dataset
+============================================================
+Dataset directory: /projects/u6bz/public/harsh/MSA_PAIRFORMER/ovchinnikov_benchmark
+Raw MSAs directory: /projects/u6bz/public/harsh/MSA_PAIRFORMER/ovchinnikov_benchmark/raw_alignments
+
+Error: /projects/u6bz/public/harsh/MSA_PAIRFORMER/ovchinnikov_benchmark/raw_alignments not found.
+Please download the dataset first. See README.md for instructions.
+End time: Sun Feb  8 23:39:55 UTC 2026
+Job completed
