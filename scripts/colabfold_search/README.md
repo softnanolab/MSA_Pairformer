@@ -1,10 +1,14 @@
 # MSA Generation with colabfold_search
 
 Generates `.a3m` MSA files locally using `colabfold_search` (mmseqs2 under the hood).
-No HTTP server, no persistent job — one PBS submission per batch.
+No HTTP server, no persistent job — one Slurm submission per batch.
 
-The scripts live **outside** this repo at a path of your choice (referred to below as
-`$SEARCH_DIR`). This README documents how to reproduce the setup on a new cluster.
+The scripts live **outside** this repo at:
+```
+/projects/u6bz/public/harsh/MSA_PAIRFORMER/colabfold_search/
+```
+
+This README documents how to reproduce the setup on a new cluster.
 
 ---
 
@@ -17,7 +21,14 @@ The scripts live **outside** this repo at a path of your choice (referred to bel
 | colabfold Python package | provides the `colabfold_search` CLI | `pip install colabfold[alphafold]` |
 | hhsuite (hhfilter) | MSA subsampling inside MSA_Pairformer | via conda or localcolabfold |
 
-**On Imperial HPC (current setup)**:
+**On current cluster (aarch64 / Slurm)**:
+- mmseqs2: `/projects/u6bz/public/harsh/miniforge/envs/mmseqs2-env/bin/mmseqs`
+- databases: `/projects/u6bz/public/harsh/MSA_PAIRFORMER/colabfold_databases/`
+- colabfold env: `/projects/u6bz/public/harsh/miniforge/envs/colabfold`
+- hhfilter: `/home/u6bz/harsh.u6bz/hhsuite/bin/hhfilter`
+- conda: `/projects/u6bz/public/harsh/miniforge`
+
+**On Imperial HPC (previous setup)**:
 - mmseqs2: `/rds/general/user/ha1822/ephemeral/DATA/COLABFOLD/mmseqs/bin/mmseqs`
 - databases: `/rds/general/user/ha1822/ephemeral/DATA/COLABFOLD/databases/`
 - colabfold env: `~/miniforge3/envs/colabfold`
@@ -25,23 +36,42 @@ The scripts live **outside** this repo at a path of your choice (referred to bel
 
 ---
 
-## Step 1 — Download databases and mmseqs2
+## Step 1 — Install colabfold
 
-Use the official ColabFold setup script (~2 TB download, run once):
+Run the setup script on the login node (lightweight, <10 min):
 
 ```bash
-# Install mmseqs2
-wget https://github.com/soedinglab/MMseqs2/releases/latest/download/MMseqs2-linux-avx2.tar.gz
-tar -xzf MMseqs2-linux-avx2.tar.gz
-# Move the mmseqs binary somewhere permanent, e.g. $DATA_DIR/mmseqs/bin/mmseqs
-
-# Download ColabFold databases (~2 TB, needs fast storage)
-# Uses the official setup_databases.sh from localcolabfold:
-wget https://raw.githubusercontent.com/YoshitakaMo/localcolabfold/main/setup_databases.sh
-bash setup_databases.sh $DATA_DIR/databases/
+cd /projects/u6bz/public/harsh/MSA_PAIRFORMER/colabfold_search/
+bash setup_colabfold_env.sh
 ```
 
-Expected database layout inside `$DATA_DIR/databases/`:
+This creates conda env `colabfold` (Python 3.10) and installs `colabfold[alphafold]`.
+On ARM64, if TensorFlow fails it falls back to `pip install colabfold` (search-only).
+
+Verify:
+```bash
+source /projects/u6bz/public/harsh/miniforge/etc/profile.d/conda.sh
+conda activate colabfold
+colabfold_search --help
+```
+
+---
+
+## Step 2 — Download databases
+
+Submit the download job via Slurm (~2 TB, 12-24 hours):
+
+```bash
+cd /projects/u6bz/public/harsh/MSA_PAIRFORMER/colabfold_search/
+sbatch download_databases.sh
+```
+
+This downloads the official ColabFold databases to:
+```
+/projects/u6bz/public/harsh/MSA_PAIRFORMER/colabfold_databases/
+```
+
+Expected database layout:
 ```
 uniref30_2302_db*          # UniRef30 (main search db)
 colabfold_envdb_202108_db* # Environmental sequences (--use-env 1)
@@ -49,71 +79,18 @@ colabfold_envdb_202108_db* # Environmental sequences (--use-env 1)
 
 > **Note**: `--db-load-mode 0` is used so the precomputed `.idx` files are **not**
 > required. This avoids needing 785 GB RAM but makes each search load the db from disk
-> (~128 GB). Plan ~30–90 min per batch on a 128 GB node.
+> (~128 GB). Plan ~30-90 min per batch on a 128 GB node.
 
 ---
 
-## Step 2 — Create the search directory
+## Step 3 — Install hhfilter
 
-```bash
-SEARCH_DIR=/path/to/colabfold_msa   # wherever you want on the new cluster
-mkdir -p $SEARCH_DIR/logs
+`hhfilter` is used by MSA_Pairformer for sequence subsampling. Already installed at:
+```
+/home/u6bz/harsh.u6bz/hhsuite/bin/hhfilter
 ```
 
-Copy (or re-create) these two files from `scripts/colabfold_search/` in this repo:
-- `setup.sh` → `$SEARCH_DIR/setup.sh`
-- `run_search.pbs` → `$SEARCH_DIR/run_search.pbs`
-
----
-
-## Step 3 — Install colabfold
-
-Edit `setup.sh` to point `CONDA_BASE` at your conda installation, then run:
-
-```bash
-cd $SEARCH_DIR
-bash setup.sh
-```
-
-This creates conda env `colabfold` (Python 3.10) and installs `colabfold[alphafold]`.
-
-Verify:
-```bash
-source ~/miniforge3/bin/activate colabfold
-colabfold_search --help
-```
-
----
-
-## Step 4 — Edit paths in run_search.pbs
-
-Open `run_search.pbs` and update the four variables at the top:
-
-```bash
-CONDA_BASE="${HOME}/miniforge3"          # path to your conda/miniforge install
-CONDA_ENV="colabfold"                    # name of the env created in step 3
-DATA_DIR="/path/to/your/DATA/COLABFOLD"  # where mmseqs/ and databases/ live
-HHFILTER_DIR="/path/to/hhfilter/bin"     # directory containing the hhfilter binary
-```
-
-Also update the PBS directives if the target cluster uses different queues/resources:
-```bash
-#PBS -q v1_medium24    # change to your cluster's 128GB queue
-#PBS -l select=1:ncpus=16:mem=128gb
-```
-
----
-
-## Step 5 — Install hhfilter
-
-`hhfilter` is used by MSA_Pairformer for sequence subsampling. Easiest via conda:
-
-```bash
-source ~/miniforge3/bin/activate colabfold
-conda install -c conda-forge -c bioconda hhsuite
-```
-
-Or install localcolabfold (which bundles hhsuite):
+To install on a new cluster:
 ```bash
 bash scripts/benchmarking/install_hhsuite.sh   # from the MSA_Pairformer repo
 source ~/.bashrc
@@ -138,10 +115,13 @@ SEQUENCEOFCHAINA...:SEQUENCEOFCHAINB...
 ### Submit
 
 ```bash
-cd $SEARCH_DIR
-mkdir -p logs
+cd /projects/u6bz/public/harsh/MSA_PAIRFORMER/colabfold_search/
 
-qsub -v INPUT_FASTA=/path/to/queries.fasta,OUTPUT_DIR=/path/to/output/ run_search.pbs
+# Using the wrapper script (recommended):
+./submit_search.sh /path/to/queries.fasta /path/to/output/
+
+# Or directly via sbatch:
+sbatch --export=ALL,INPUT_FASTA=/path/to/queries.fasta,OUTPUT_DIR=/path/to/output/ run_search.sh
 ```
 
 Output: one `<id>.a3m` per query in `OUTPUT_DIR/`.
@@ -163,3 +143,16 @@ model.predict_cb_contacts(msa, complex_chain_break_indices=chain_break_idx)
 ```
 
 If hhfilter is not on PATH yet, pass `diverse_select_method="none"` temporarily.
+
+---
+
+## Scripts reference
+
+All scripts are in `/projects/u6bz/public/harsh/MSA_PAIRFORMER/colabfold_search/`:
+
+| Script | Purpose | How to run |
+|--------|---------|------------|
+| `setup_colabfold_env.sh` | Create conda env + install colabfold | `bash setup_colabfold_env.sh` (login node) |
+| `download_databases.sh` | Download ~2 TB ColabFold databases | `sbatch download_databases.sh` |
+| `run_search.sh` | Slurm job script for colabfold_search | Submitted by `submit_search.sh` |
+| `submit_search.sh` | User-friendly wrapper for submitting searches | `./submit_search.sh <input.fasta> <output_dir>` |
