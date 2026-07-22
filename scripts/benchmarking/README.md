@@ -2,7 +2,7 @@
 
 Reproduces the paper's interface contact prediction results on the Ovchinnikov et al. benchmark set of 25 evolutionarily conserved hetero-oligomeric protein complexes (31 interacting chain pairs).
 
-**Target metric**: Median P@K = **0.53**, where K = number of true interface contacts in the crystal structure.
+**Target metric**: Median P@K = **0.52**, where K = number of true interface contacts in the crystal structure.
 
 ## Prerequisites
 
@@ -73,7 +73,15 @@ sbatch JOBS/submit_evaluate.sh
 
 ## Results
 
-The evaluation uses the ConFind contact head (layer 18) with an 8Å Cb-Cb contact threshold. Complexes exceeding 1024 residues are excluded (3 of 32 chain pairs). 1IXR_A_C is skipped due to having no interface contacts, leaving 28 evaluated targets.
+The evaluation uses the **Cb contact head (layer 15)** with an 8A Cb-Cb contact threshold.
+
+> **Corrected.** This previously used the ConFind head (layer 18). The paper scores
+> Figure 2A with the Cb head and states the ConFind head is deliberately unused "to
+> maintain consistency across model evaluations"; scoring ConFind against a Cb ground
+> truth compares two different contact definitions. The results below predate that fix
+> and are therefore **not** comparable to the paper's 0.52.
+
+Complexes exceeding 1024 residues are excluded (3 of 32 chain pairs). 1IXR_A_C is skipped due to having no interface contacts, leaving 28 evaluated targets.
 
 ### Summary
 
