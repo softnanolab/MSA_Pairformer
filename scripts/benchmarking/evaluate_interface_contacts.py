@@ -87,15 +87,14 @@ def compute_precision_at_k(predictions: np.ndarray, targets: np.ndarray, len_a: 
     """Compute precision at K for interface contact prediction."""
     total_len = len_a + len_b
     
-    # Resize predictions if needed
+    # Cropping/padding here silently misaligns chain B whenever the MSA is longer than
+    # the structure: it drops trailing columns rather than the unresolved ones. Use
+    # evaluate_zenodo_reference.py, which maps MSA-space -> structure-space via msa_mask.
     if predictions.shape[0] != total_len:
-        pred_len = predictions.shape[0]
-        if pred_len > total_len:
-            predictions = predictions[:total_len, :total_len]
-        else:
-            padded = np.zeros((total_len, total_len), dtype=predictions.dtype)
-            padded[:pred_len, :pred_len] = predictions
-            predictions = padded
+        raise ValueError(
+            f"prediction length {predictions.shape[0]} != structure length {total_len}; "
+            "refusing to crop (would misalign chain B)"
+        )
     
     # Extract interface region (upper-right block)
     interface_preds = predictions[:len_a, len_a:].flatten()
@@ -113,7 +112,13 @@ def compute_precision_at_k(predictions: np.ndarray, targets: np.ndarray, len_a: 
 
 
 def run_inference(model: MSAPairformer, msa_path: Path, chain_break_idx: int, device: torch.device, max_seqs: int = 512):
-    """Run MSA Pairformer inference using ConFind contact head (layer 18) for interface contact prediction."""
+    """Run MSA Pairformer inference using the Cb contact head (layer 15).
+
+    The paper scores Figure 2A with this head against a Cb-Cb <= 8A ground truth and
+    states the ConFind head is deliberately unused "to maintain consistency across model
+    evaluations" -- scoring ConFind against a Cb ground truth compares two different
+    contact definitions.
+    """
     msa_obj = MSA(
         msa_file_path=str(msa_path),
         max_seqs=max_seqs,
@@ -132,7 +137,7 @@ def run_inference(model: MSAPairformer, msa_path: Path, chain_break_idx: int, de
     
     with torch.no_grad():
         with torch.amp.autocast(dtype=torch.bfloat16, device_type="cuda" if device.type == "cuda" else "cpu"):
-            res = model.predict_confind_contacts(
+            res = model.predict_cb_contacts(
                 msa=msa_onehot_t.to(torch.bfloat16),
                 mask=mask,
                 msa_mask=msa_mask,
@@ -141,7 +146,7 @@ def run_inference(model: MSAPairformer, msa_path: Path, chain_break_idx: int, de
                 complex_chain_break_indices=[[chain_break_idx]],
             )
 
-    return res['predicted_confind_contacts'].squeeze().float().cpu().numpy(), msa_seq_len
+    return res['predicted_cb_contacts'].squeeze().float().cpu().numpy(), msa_seq_len
 
 
 def main():
@@ -257,7 +262,7 @@ def main():
     print(f"Median P@K: {df['precision_at_k'].median():.4f}")
     print(f"Mean P@K: {df['precision_at_k'].mean():.4f}")
     print(f"Std P@K: {df['precision_at_k'].std():.4f}")
-    print(f"\nPaper median P@K: 0.53")
+    print(f"\nPaper median P@K: 0.52")
     print(f"Our median P@K: {df['precision_at_k'].median():.4f}")
 
 

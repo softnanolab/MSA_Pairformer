@@ -489,3 +489,51 @@ def get_top_L_pairs(predicted_contacts_a, minsep=24):
     cutoff = np.sort(vals)[::-1][L-1]
     vals_sort_idx = vals >= cutoff
     return filtered_i[vals_sort_idx], filtered_j[vals_sort_idx]
+
+# Backported verbatim from upstream yoakiyama/MSA_Pairformer (added after our pin
+# a323b4f). Reproducing published numbers requires the published metric, including
+# `k = gt_contact_labels.sum()`: pairs labelled -1 lower k rather than being excluded.
+# Do not "fix" that here.
+def get_p_at_k(gt_contacts_a, pred_contacts_a, minsep=24, upper_triangle=True):
+    assert gt_contacts_a.shape == pred_contacts_a.shape, f"Size mismatch. Received predictions of size {pred_contacts_a.shape}, targets of size {gt_contacts_a.shape}"
+    # Subset for upper triangle if necessary (for monomer but not for hetero-oligomer)
+    if upper_triangle:
+        triu_idx = np.triu_indices_from(gt_contacts_a, 1)
+        mask = np.abs(triu_idx[0] - triu_idx[1]) >= minsep
+        filtered_i, filtered_j = triu_idx[0][mask], triu_idx[1][mask]
+    else:
+        filtered_i, filtered_j = np.indices(gt_contacts_a.shape)
+        filtered_i, filtered_j = filtered_i.flatten(), filtered_j.flatten()
+    gt_contact_labels = gt_contacts_a[filtered_i, filtered_j]
+    pred_contact_vals = pred_contacts_a[filtered_i, filtered_j]
+    
+    # Get total number of ground truth contacts
+    k = gt_contact_labels.sum()
+
+    # Sort predictions by descending order and take the top k
+    top_k_indices = np.argpartition(pred_contact_vals, -k)[-k:]
+    
+    p_at_k = (gt_contact_labels[top_k_indices] == 1).sum() / k
+    return p_at_k
+
+def get_p_at_l(gt_contacts_a, pred_contacts_a, minsep=24, upper_triangle=True):
+    assert gt_contacts_a.shape == pred_contacts_a.shape, f"Size mismatch. Received predictions of size {pred_contacts_a.shape}, targets of size {gt_contacts_a.shape}"
+    # Subset for upper triangle if necessary (for monomer but not for hetero-oligomer)
+    if upper_triangle:
+        triu_idx = np.triu_indices_from(gt_contacts_a, 1)
+        mask = np.abs(triu_idx[0] - triu_idx[1]) >= minsep
+        filtered_i, filtered_j = triu_idx[0][mask], triu_idx[1][mask]
+    else:
+        filtered_i, filtered_j = np.indices(gt_contacts_a.shape)
+        filtered_i, filtered_j = filtered_i.flatten(), filtered_j.flatten()
+    gt_contact_labels = gt_contacts_a[filtered_i, filtered_j]
+    pred_contact_vals = pred_contacts_a[filtered_i, filtered_j]
+    
+    # Get total number of ground truth contacts
+    k = gt_contacts_a.shape[0]
+
+    # Sort predictions by descending order and take the top k
+    top_k_indices = np.argpartition(pred_contact_vals, -k)[-k:]
+    
+    p_at_l = (gt_contact_labels[top_k_indices] == 1).sum() / k
+    return p_at_l
